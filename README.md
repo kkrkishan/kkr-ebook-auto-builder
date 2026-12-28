@@ -11,5 +11,7 @@
 ## नया कंटेंट कैसे जोड़ें?
 बस `book-data.json` फाइल को एडिट करके **Commit** कर दें — GitHub Actions अपने-आप नई PDF और HTML बनाकर तैयार कर देगा।
 
-## मास्टर ई-बुक स्किल (`kkr-exam-ebook-builder`)
-इस रिपॉज़िटरी में `.agents/skills/kkr-exam-ebook-builder/SKILL.md` शामिल है, जो SLM/PYQ सत्यापन, 8-भाग सामग्री संरचना, शब्द-सीमा, SVG आरेख, तालिका बॉर्डर और `build.js` के स्वचालित QA ऑडिट नियम तय करती है।
+## मास्टर ई-बुक स्किल्स (`.agents/skills/`)
+इस रिपॉज़िटरी में दो क्रॉस-टूल स्किल्स शामिल हैं जो Antigravity, Gemini, Gemini CLI, Claude Code, Codex और Cursor के साथ काम करती हैं:
+- **`kkr-exam-ebook-builder`** (`.agents/skills/kkr-exam-ebook-builder/SKILL.md`): SLM/PYQ सत्यापन, 8-भाग सामग्री संरचना, शब्द-सीमा, SVG आरेख, तालिका बॉर्डर और `build.js` के स्वचालित QA ऑडिट नियम तय करती है।
+- **`kkr-ebook-auto-scheduler`** (`.agents/skills/kkr-ebook-auto-scheduler/SKILL.md`): 1-घंटे के अंतराल या क्रमिक बैच मोड में एक बार में 1 पेपर ऑटो-बिल्ड व Google Drive सिंक को ऑर्केस्ट्रेट करती है।
