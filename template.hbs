@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{title}} | KKR Education</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+{{{styles}}}
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- Cover Page -->
+    <section class="cover-page">
+      <div class="cover-top">
+        <div class="brand-pill">{{brandPill}}</div>
+        <div class="course-tag">{{universityTag}}</div>
+        <h1 class="cover-title">{{title}}</h1>
+        <div class="cover-subtitle">{{subtitle}}</div>
+      </div>
+
+      <table class="hl-table">
+        <tr>
+          {{#each highlights}}
+          <td class="hl-cell">
+            <div class="hl-num">{{this.num}}</div>
+            <div class="hl-lbl">{{this.label}}</div>
+          </td>
+          {{/each}}
+        </tr>
+      </table>
+
+      <div class="copyright-box">
+        <strong>प्रकाशक एवं कॉपीराइट:</strong> {{copyright}} | {{publisher}}<br />
+        <strong>स्वतंत्र शैक्षणिक अस्वीकरण:</strong> {{disclaimer}}
+      </div>
+
+      <div class="toc-heading">विषय-सूची (Table of Contents)</div>
+      <table class="toc-table">
+        <thead>
+          <tr>
+            <th style="width:14%;">भाग</th>
+            <th style="width:48%;">अध्याय / विषय-वस्तु</th>
+            <th style="width:38%;">मुख्य आकर्षण</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each chapters}}
+          <tr>
+            <td><strong>{{this.partLabel}}</strong></td>
+            <td>{{this.title}}</td>
+            <td>{{this.summary}}</td>
+          </tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Chapters -->
+    {{#each chapters}}
+    <section class="chapter-section">
+      <div class="part-banner">{{this.partLabel}} : {{this.title}}</div>
+      {{{this.content}}}
+    </section>
+    {{/each}}
+  </div>
+</body>
+</html>
