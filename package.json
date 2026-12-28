@@ -1,13 +1,13 @@
 {
   "name": "kkr-ebook-auto-builder",
-  "version": "1.0.0",
-  "description": "KKR Education Automated Hindi E-Book (PDF & HTML) Builder via Handlebars, Puppeteer & GitHub Actions",
+  "version": "1.1.0",
+  "description": "KKR Education Automated Hindi E-Book (PDF & HTML) Builder via Handlebars, Puppeteer, kkr-exam-ebook-builder Skill & GitHub Actions",
   "main": "build.js",
   "scripts": {
     "build": "node build.js"
   },
   "dependencies": {
     "handlebars": "^4.7.8",
-    "puppeteer": "^23.10.4"
+    "puppeteer": "^24.15.0"
   }
 }

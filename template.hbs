@@ -9,6 +9,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
 {{{styles}}}
+
+@page {
+  @top-left {
+    content: "{{#if headerTitle}}{{headerTitle}}{{else}}{{paperCode}}{{/if}}";
+    font-family: 'Noto Sans Devanagari', 'Nirmala UI', sans-serif;
+    font-size: 8pt;
+    color: #64748b;
+  }
+}
+
+@page :first {
+  @top-left {
+    content: none;
+  }
+}
   </style>
 </head>
 <body>
