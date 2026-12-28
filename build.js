@@ -84,16 +84,33 @@ function runSkillQaChecks({ bookData, finalHtml, stylesContent }) {
   }
 
   // Optional word-count check for tagged QA boxes: <div class="qa-box" data-section="A|B|C" data-id="...">
+  // Strips inner <div class="qa-q">...</div> header so only the answer body is counted.
   const limits = { A: [25, 40], B: [180, 220], C: [450, 550] };
   const wordOutliers = [];
-  const qaBoxRe = /<div\b[^>]*class="[^"]*\bqa-box\b[^"]*"[^>]*data-section="([ABC])"[^>]*>([\s\S]*?)<\/div>/gi;
+  const qaStartRe = /<div\b[^>]*class="[^"]*\bqa-box\b[^"]*"[^>]*data-section="([ABC])"[^>]*>/gi;
   let match;
-  while ((match = qaBoxRe.exec(bodyHtml)) !== null) {
+  while ((match = qaStartRe.exec(bodyHtml)) !== null) {
     const sec = match[1].toUpperCase();
-    const wc = countWords(match[2]);
-    const [min, max] = limits[sec];
-    if (wc < min || wc > max) {
-      wordOutliers.push(`Section ${sec} (${wc} words, expected ${min}-${max})`);
+    const idMatch = match[0].match(/data-id="([^"]+)"/i);
+    const qid = idMatch ? idMatch[1] : sec;
+    let pos = qaStartRe.lastIndex;
+    let depth = 1;
+    const tagRe = /<\/?div\b[^>]*>/gi;
+    tagRe.lastIndex = pos;
+    let tMatch;
+    while ((tMatch = tagRe.exec(bodyHtml)) !== null) {
+      if (tMatch[0].startsWith('</')) depth -= 1;
+      else depth += 1;
+      if (depth === 0) {
+        const inner = bodyHtml.slice(pos, tMatch.index);
+        const ansHtml = inner.replace(/<div\b[^>]*class="[^"]*\bqa-q\b[^"]*"[^>]*>[\s\S]*?<\/div>/i, '');
+        const wc = countWords(ansHtml);
+        const [min, max] = limits[sec];
+        if (wc < min || wc > max) {
+          wordOutliers.push(`${qid} (${wc} words, expected ${min}-${max})`);
+        }
+        break;
+      }
     }
   }
 
