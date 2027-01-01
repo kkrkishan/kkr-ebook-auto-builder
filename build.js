@@ -122,7 +122,55 @@ function runSkillQaChecks({ bookData, finalHtml, stylesContent }) {
   console.log(`   - Revision Boxes: ${revBoxCount} | Inline SVGs: ${svgBlocks.length} | Checkboxes (☐): ${checkboxCount}`);
   console.log(`   - Forbidden: ${forbiddenHits.length} | Raw LaTeX: ${rawLatexHits.length} | SLM Refs: ${slmRefHits.length} | SVG Issues: ${svgIssues.length}`);
   if (wordOutliers.length > 0) {
-    console.warn(`   ⚠️ Word-count outliers (${wordOutliers.length}): ${wordOutliers.slice(0, 5).join(', ')}`);
+    console.error(`   ❌ Word-count outliers (${wordOutliers.length}): ${wordOutliers.slice(0, 8).join(', ')}`);
+  }
+
+  // HARD-LOCK PRE-GENERATION SOURCE MANIFEST GATE (unless explicit --allow-unverified flag is passed)
+  const allowUnverified = process.argv.includes('--allow-unverified');
+  const paperCode = (bookData.paperCode || '').replace(/[^A-Za-z0-9_-]/g, '').toUpperCase();
+  const manifestPath = path.join(__dirname, 'sources', `${paperCode}.manifest.json`);
+  const hardGateErrors = [];
+
+  if (!allowUnverified) {
+    if (!fs.existsSync(manifestPath)) {
+      hardGateErrors.push(`Missing source manifest: sources/${paperCode}.manifest.json (must verify official SLM + crawl ALL PYQ sessions before building)`);
+    } else {
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
+      if (manifest.slm_verified !== true) {
+        hardGateErrors.push('source-manifest: slm_verified must be true');
+      }
+      if (manifest.pyq_portal_crawled !== true) {
+        hardGateErrors.push('source-manifest: pyq_portal_crawled must be true');
+      }
+      if (!Array.isArray(manifest.years_checked) || manifest.years_checked.length < 5) {
+        hardGateErrors.push('source-manifest: years_checked must cover at least 5 official exam years');
+      }
+      if ((!Array.isArray(manifest.included_sessions) || manifest.included_sessions.length === 0) && manifest.no_online_pyq_disclaimer !== true) {
+        hardGateErrors.push('source-manifest: included_sessions is empty without no_online_pyq_disclaimer=true');
+      }
+    }
+
+    if ((bookData.chapters || []).length !== 8) {
+      hardGateErrors.push(`Expected 8 chapters/parts, got ${(bookData.chapters || []).length}`);
+    }
+    if (svgBlocks.length !== 4) {
+      hardGateErrors.push(`Expected 4 inline SVGs, got ${svgBlocks.length}`);
+    }
+    const svgTextSigs = svgBlocks.map((s) => stripTags(s));
+    if (new Set(svgTextSigs).size !== svgBlocks.length) {
+      hardGateErrors.push('Duplicate inline SVG diagrams detected (all 4 SVGs must be distinct)');
+    }
+    if (revBoxCount < 8) {
+      hardGateErrors.push(`Expected >= 8 rev-box blocks, got ${revBoxCount}`);
+    }
+    if (checkboxCount < 35) {
+      hardGateErrors.push(`Expected >= 35 ☐ checkboxes, got ${checkboxCount}`);
+    }
+    if (wordOutliers.length > 0) {
+      hardGateErrors.push(`Word-count outliers found (${wordOutliers.length}): ${wordOutliers.slice(0, 5).join(', ')}`);
+    }
+  } else {
+    console.warn('   ⚠️ Running with --allow-unverified (dev/template mode only)');
   }
 
   if (forbiddenHits.length > 0) {
@@ -136,6 +184,9 @@ function runSkillQaChecks({ bookData, finalHtml, stylesContent }) {
   }
   if (svgIssues.length > 0) {
     throw new Error(`QA Failed: ${svgIssues.join('; ')}`);
+  }
+  if (hardGateErrors.length > 0) {
+    throw new Error(`HARD GATE FAILED:\n   - ${hardGateErrors.join('\n   - ')}`);
   }
 }
 

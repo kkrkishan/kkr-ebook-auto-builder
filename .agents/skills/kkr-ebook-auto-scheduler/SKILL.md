@@ -1,11 +1,11 @@
 ---
 name: kkr-ebook-auto-scheduler
-description: Creates and manages 1-hour spaced automatic batch schedules (or sequential multi-agent batch runs) to execute an existing e-book builder skill (such as kkr-exam-ebook-builder) across a university course and semester across Gemini, Antigravity, Claude Code, Codex, Cursor, Gemini CLI, and GitHub Actions. Includes Google Drive / local output sync, duplicate prevention, pre-flight tool/source readiness checks, strict skill-compliance checks, and automatic termination once all e-books in the batch are uploaded. Use ONLY when the user wants to schedule or automate batch e-book production, start a new scheduled batch, or check/update an active e-book schedule. Do NOT use for creating, editing, or auditing a single e-book directly.
+description: Creates and manages immediate sequential automatic batch schedules (zero idle gap between completed e-books) to execute an existing e-book builder skill (such as kkr-exam-ebook-builder) and audit skill (kkr-ebook-auditor V2.0) across a university course and semester across Gemini, Antigravity, Claude Code, Codex, Cursor, Gemini CLI, and GitHub Actions. Includes Google Drive / local output sync, duplicate prevention, pre-flight tool/source readiness checks, strict skill-compliance checks, and automatic termination once all e-books in the batch are uploaded. Use ONLY when the user wants to schedule or automate batch e-book production, start a new scheduled batch, or check/update an active e-book schedule. Do NOT use for creating, editing, or auditing a single e-book directly.
 ---
 
 # kkr-ebook-auto-scheduler (Universal Multi-AI Batch Orchestrator)
 
-A lightweight, cross-platform scheduling and batch orchestrator that runs an existing e-book builder skill (`kkr-exam-ebook-builder` at `.agents/skills/kkr-exam-ebook-builder/SKILL.md`) across a university, course, and semester — **1 paper per run**, spaced at 1-hour intervals (or sequential checkpointed runs where hourly timers are unavailable) — and automatically terminates once all e-books in the batch are built and uploaded, without overriding any of the builder skill's rules.
+A lightweight, cross-platform scheduling and batch orchestrator that runs an existing e-book builder skill (`kkr-exam-ebook-builder` at `.agents/skills/kkr-exam-ebook-builder/SKILL.md`) together with the audit skill (`kkr-ebook-auditor` V2.0) across a university, course, and semester — **1 paper per iteration with immediate sequential chaining (0-minute gap)** — and automatically terminates once all e-books in the batch pass audit (`≥95/100`), are saved/uploaded, and zero papers remain, without overriding any of the builder or auditor skill's rules.
 
 Works across:
 - **Google Gemini (Web / App Scheduled Actions)**
@@ -15,7 +15,7 @@ Works across:
 
 ## When to Use
 
-- The user wants to start automatic 1-hour (or sequential) batch e-book generation for a university course or semester.
+- The user wants to start automatic immediate sequential (zero-gap) batch e-book generation for a university course or semester.
 - The user wants to run an existing e-book builder skill sequentially across all remaining papers and stop automatically after completion.
 - The user wants to check progress, update, cancel, or start the next batch of an existing e-book schedule.
 
@@ -35,7 +35,7 @@ Check the user's message for these 4 inputs. Ask only for what is missing in one
 4. **Semester / Year:** Target semester or year (e.g., `NEP Semester-I`, `1st Semester`, `Year-1`).
 
 Smart defaults (only mention if needed):
-- **Schedule Mode:** Sequential 1-hour spaced one-off tasks (`COUNT=1` / 1-hour offset timers, 1 paper per run) that automatically end once the batch finishes. **NEVER** use `FREQ=DAILY` unless the user explicitly asks for a daily schedule.
+- **Schedule Mode:** **Immediate Sequential Chaining (0-minute gap)** — 1 paper per iteration. As soon as e-book `i` completes building (`kkr-exam-ebook-builder`), passes `kkr-ebook-auditor` V2.0 (`≥95/100`) and high-res visual PDF QA, and is saved/uploaded, **immediately prepare and start e-book `i+1`** with zero waiting interval. Automatically terminates once `remaining == 0`. **NEVER** use `FREQ=DAILY` or a 1-hour idle wait unless the user explicitly asks for one.
 - **Google Drive Folder:** `<University>_<Course>_<Semester>_KKR_Ebooks`.
 - **Paper Count:** Auto-verify official paper codes from the university website if not provided (default batch size: `5` papers if exact count is not given).
 - **Build Target (when inside `kkr-ebook-auto-builder`):** Generate `book-data.json` per paper and compile both `.pdf` and standalone `.html` via `npm run build` (`build.js`) or GitHub Actions (`main` push / `workflow_dispatch`).
@@ -61,33 +61,20 @@ Before creating the batch schedule, run this quick readiness check so scheduled 
 
 ---
 
-### Step 3: Schedule or Orchestrate 1-Hour Sequential Auto-Ending Runs
+### Step 3: Orchestrate Immediate Sequential (Zero-Gap) Auto-Ending Runs
 
-Use the native scheduling mechanism of your active AI environment. Always enforce **1 paper per run**, **1-hour spacing**, and **automatic termination** once all `N` papers are completed.
+Use the native execution mechanism of your active AI environment. Always enforce **1 paper per iteration**, **0-minute gap (immediate handoff to next paper after verified completion)**, **mandatory `kkr-ebook-auditor` V2.0 (`≥95/100`) gate**, and **automatic termination** once all `N` papers are completed.
 
 #### Adapter A — Google Gemini (Scheduled Actions: `scheduler:schedule`)
-Because Gemini's scheduler enforces a once-per-day limit on recurring tasks (`FREQ=HOURLY` is rejected), create **`N` individual one-off (`COUNT=1`) scheduled tasks spaced exactly 1 hour apart** (`Start+0h`, `Start+1h`, ..., `Start+(N-1)h`):
+Where single-session continuous execution is not available, trigger the next paper immediately upon completion of the current run (or schedule minimal-offset one-off `COUNT=1` follow-ups if the platform requires discrete triggers), never enforcing a 1-hour wait unless explicitly requested by the user.
 
-For each slot `i` from `1` to `N`, call `scheduler:schedule` with:
-- **Title:** `<University> <Course> <Semester> #<i_of_N>` (max 5 words, sentence case)
-- **Schedule:** One-off VEVENT with `COUNT=1` and NO `FREQ` property, spaced 1 hour apart in `Asia/Kolkata` timezone:
-  ```ics
-  BEGIN:VEVENT
-  RRULE:COUNT=1;BYHOUR=<HH>;BYMINUTE=<MM>;BYSECOND=0
-  DTSTART;TZID=Asia/Kolkata:<YYYYMMDD>
-  END:VEVENT
-  ```
-- **Notification Text:** `<University> <Course> e-book ready` (under 60 characters)
-- **Query Prompt:** Use the **Universal Batch Run Prompt** below.
-
-#### Adapter B — Antigravity (`schedule` tool)
-Create `N` one-shot timers (`schedule` with `DurationSeconds` set to `0` / `60`, `3600`, `7200`, ..., `(N-1)*3600` seconds, `IsDaemon: false`), OR trigger sequential runs chained via completion check, passing the **Universal Batch Run Prompt** as `Prompt`. Manage or cancel active timers via `manage_task`.
-*(Do NOT use a daemon cron unless the user explicitly asks for recurring background automation.)*
+#### Adapter B — Antigravity (Continuous Sequential Chaining — Primary)
+Run papers `1..N` **back-to-back with zero idle interval** inside the active workflow/agent loop, updating `batch-progress.json` immediately after each paper passes `kkr-ebook-auditor` V2.0 (`≥95/100`) + high-res visual PDF inspection via `read_file` and is saved/uploaded. As soon as paper `i` completes, immediately proceed to paper `i+1` without creating a 1-hour timer.
+*(Do NOT use a daemon cron or 1-hour sleep timer unless the user explicitly asks for delayed/recurring background automation.)*
 
 #### Adapter C — CLI / IDE Coding Agents (Claude Code, Codex, Cursor, Gemini CLI) & OS Schedulers
-Where no built-in cloud scheduler tool exists:
-- **Option C1 (Sequential Single-Session Batch Loop — Recommended for CLI/IDE agents):** Execute slots `1..N` sequentially inside the session with a `batch-progress.json` checkpoint file (1 paper per iteration -> `npm run build` -> Drive upload -> verify -> next paper), stopping automatically as soon as `remaining == 0`.
-- **Option C2 (OS / CI Timer):** Register one-off OS tasks (`schtasks` on Windows / `at` or single-run `cron` on Linux) or trigger `gh workflow run build-ebook.yml` sequentially after updating `book-data.json` per paper, removing the trigger once all `N` papers complete.
+- **Option C1 (Immediate Sequential Single-Session Batch Loop — Default Recommended):** Execute slots `1..N` sequentially inside the session with a `batch-progress.json` checkpoint file (1 paper per iteration -> `npm run build` -> `kkr-ebook-auditor` V2.0 `≥95/100` -> Drive/site sync -> verify -> **immediately start next paper**), stopping automatically as soon as `remaining == 0`.
+- **Option C2 (CI Chaining):** Trigger the next `gh workflow run build-ebook.yml` immediately via completion webhook/event after updating `book-data.json` and verifying the prior paper, stopping automatically once all `N` papers complete.
 
 #### Universal Batch Run Prompt (Fill Placeholders; NEVER Override Builder Rules)
 
@@ -101,8 +88,8 @@ Meri [BUILDER_SKILL] skill (`.agents/skills/[BUILDER_SKILL]/SKILL.md` ya `@[BUIL
 5. Bache hue papers mein se kram ke anusaar keval pehla remaining paper chunein (per run 1 paper).
 6. [UNIVERSITY] ke official portal (ya Drive folder mein rakhi official files) se us paper ka latest syllabus/SLM aur PYQs verify karein. Yadi kisi paper ka official source uplabdh na ho, to uska spasht karan report mein likhein aur batch rokne ke bajay agle available paper par badh jayein.
 7. [BUILDER_SKILL] skill ke sabhi charanon aur audit standards ka 100% palan karte hue e-book taiyar aur audit karein. (`kkr-ebook-auto-builder` repo mein `book-data.json` update kar `npm run build` ya GitHub Actions se `.pdf` + standalone `.html` compile aur visually verify karein.)
-8. Upload se pehle Skill-Compliance Check karein: sunishchit karein ki final output [BUILDER_SKILL] ke har niyam aur pass-criteria par 100% khara utarta hai. Yadi koi kami ho to pehle fix karein; bina pass hue upload na karein.
-9. Final pass output (`.pdf` as `application/pdf` aur `.html` as `application/octet-stream` raw file) ko bina duplicate banaye Google Drive ke `[DRIVE_FOLDER]` folder mein upload karein. Yadi is upload ke saath hi batch ke sabhi papers poore ho gaye hon, to report mein saaf likhein ki "Sabhi E-books Upload Ho Chuki Hain - Batch Task Samapt (Completed)". Hindi mein report dein: taiyar paper ka naam, Google Drive link, Skill-Compliance status (sab niyam follow hue ya nahi), skipped paper (yadi koi ho) aur bache hue papers ki list.
+8. Upload/Sync se pehle **Skill-Compliance & `kkr-ebook-auditor` V2.0 Check** karein: sunishchit karein ki final output [BUILDER_SKILL] ke har niyam aur `kkr-ebook-auditor` V2.0 rubric (**≥95/100**, zero critical errors, high-res visual PDF QA) par 100% khara utarta hai. Yadi koi kami ho to pehle fix karein; bina pass hue upload/publish na karein.
+9. Final pass output (`.pdf` as `application/pdf` aur `.html` as `application/octet-stream` raw file) ko bina duplicate banaye Google Drive ke `[DRIVE_FOLDER]` folder (aur website sync path) mein upload karein aur `batch-progress.json` update karein. Yadi remaining papers `> 0` hon to **bina 1 ghante ka intzaar kiye turant agla remaining paper shuru karein**. Yadi sabhi papers poore ho gaye hon, to report mein saaf likhein ki "Sabhi E-books Upload Ho Chuki Hain - Batch Task Samapt (Completed)". Hindi mein report dein: taiyar paper ka naam, audit score, Google Drive link, Skill-Compliance status, skipped paper (yadi koi ho) aur bache hue papers ki list.
 ```
 
 ---
@@ -129,8 +116,9 @@ After all `N` hourly slots (or the sequential batch runner) are configured:
 
 ## Gotchas
 
+- **NEVER** wait 1 hour after an e-book finishes; immediately verify, checkpoint `batch-progress.json`, and start the next remaining paper (0-minute gap) unless the user explicitly asks for a timed delay.
 - **NEVER** set a `FREQ=DAILY` recurring schedule for this workflow unless the user explicitly asks for daily execution.
-- **NEVER** attempt `FREQ=HOURLY` in Gemini Scheduled Actions because it rejects repeat intervals shorter than 24 hours; always use sequential `COUNT=1` one-off tasks spaced 1 hour apart.
+- **NEVER** skip the `kkr-ebook-auditor` V2.0 (`≥95/100`) and high-res visual PDF QA gate just to chain faster.
 - Always run the **Step 2 Pre-Flight Readiness Check** before creating multiple slots so the user is warned immediately if the current AI environment lacks Python/Node/PDF/web tools.
 - **NEVER** hardcode e-book formatting, TOC, word counts, or audit specifics inside this scheduler skill or its prompt. All e-book rules belong strictly inside the builder skill (`kkr-exam-ebook-builder`).
 - Always enforce **1 paper per run** (`book-data.json` holds 1 paper at a time in `kkr-ebook-auto-builder`), and always run the **Auto-Stop Check** and **Skill-Compliance Check** before uploading both `.pdf` and raw `.html` (`application/octet-stream`) to Google Drive.

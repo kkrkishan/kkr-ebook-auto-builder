@@ -9,6 +9,8 @@ description: KKR Education (www.kkreducation.in) के लिए VMOU व अ�
 **प्रकाशक मानक:** KKR Education (`www.kkreducation.in`), कानोड़ (उदयपुर), राजस्थान। कॉपीराइट: `© 2026 KKR Education (www.kkreducation.in) - सर्वाधिकार सुरक्षित (All Rights Reserved)`।
 
 ## 0. हर नए काम की शुरुआत, सीमित Drive जाँच, आधिकारिक SLM व PYQ डाउनलोड एवं स्रोत सत्यापन
+
+> **अनिवार्य `build.js` Hard Gate:** किसी भी ई-बुक की असेंबली व `npm run build` से पहले `sources/<CODE>.manifest.json` बनाना अनिवार्य है (`slm_verified: true`, `pyq_portal_crawled: true`, `years_checked >= 5`, `included_sessions`, `unavailable_sessions`)। इसके बिना `build.js` व GitHub Actions (`build-ebook.yml`) **`exit code 1`** से निर्माण रोक देंगे। शॉर्टकट बैच इंजन स्थायी रूप से वर्जित है।
 1. काम शुरू करने से पहले यह पूरी मास्टर स्किल, विशेषकर अनुभाग 6 (ऑडिट समस्या-समाधान प्लेबुक) और अनुभाग 9 (गलती-रजिस्टर), दोबारा पढ़ें।
 2. पहले उत्तर में स्पष्ट लिखें कि कौन-सी फ़ाइलें मिलीं और उनके कौन-से पेज वास्तव में पढ़े गए। पुरानी बातचीत याद होने का दावा न करें।
 3. **Google Drive की सीमित खोज व डुप्लिकेट रोकथाम (Scoped Drive Check):** पूरा Google Drive कभी स्कैन न करें। केवल **निर्धारित लक्ष्य कोर्स फ़ोल्डर** (जैसे `VMOU_BSc_KKR_Ebooks`) या उस पेपर के **सटीक कोड** (जैसे `PH-01`, `BO-01`) से ही लक्षित खोज करें, ताकि यह जाँचा जा सके कि फ़ाइल पहले बन चुकी है या नहीं। अन्य निजी फ़ोल्डरों या फ़ाइलों को न छुएँ।

@@ -98,6 +98,8 @@ description: KKR Education के सभी VMOU पाठ्यक्रमो�
 
 ## 6. `kkr-ebook-auto-builder` तकनीकी QA गेट, शब्द-सीमा एवं विज़ुअल ऑडिट (अनिवार्य)
 
+> **कोड-स्तरीय Hard Gate (`build.js`):** अब `npm run build` स्वयं `sources/<CODE>.manifest.json` (`slm_verified: true`, `pyq_portal_crawled: true`, `years_checked.length >= 5`, `included_sessions`), `8` भाग, `4` अद्वितीय `<svg>`, `8+` `.rev-box`, `35+` `☐` तथा शून्य शब्द-सीमा आउटलायर के बिना **`exit code 1`** से रुक जाता है। बिना आधिकारिक PYQ पोर्टल क्रॉलिंग व मैनिफ़ेस्ट रसीद के किसी भी ई-बुक को `VERIFIED` / `FINAL` घोषित करना सख्त वर्जित है।
+
 हर ई-बुक पर `npm run build` (`build.js`) और कोड-सत्यापन से निम्न मानक **100% पास** होने चाहिए:
 
 1. **दोहरा आउटपुट:** `output/<outputBaseName>.pdf` और स्व-निहित `.html` दोनों बनें (Google Drive पर `.html` सदैव `mime_type="application/octet-stream"` से अपलोड हो)।
