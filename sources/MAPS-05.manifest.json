@@ -1,0 +1,37 @@
+{
+  "paperCode": "MAPS-05",
+  "course": "M.A. Political Science (Final)",
+  "title": "Advance Political Theory (विकसित राजनीतिक सिद्धांत)",
+  "slm_verified": true,
+  "slm_note": "Official syllabus/topics verified against VMOU official MAPS-05 question papers (2015–June 2026); direct e-SLM PDF download requires Student One View login at online.vmou.ac.in.",
+  "pyq_portal_crawled": true,
+  "pyq_source_url": "https://assets.vmou.ac.in/Question%20Papers/",
+  "years_checked": [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+  "total_pdfs_found": 14,
+  "included_sessions": [
+    "EXAM JUNE 2026",
+    "Exam DEC 2025",
+    "Exam DEC 2019",
+    "Exam June 2019",
+    "Exam DEC 2018",
+    "Exam June 2018",
+    "Exam DEC 2017",
+    "Exam June 2017",
+    "Exam DEC 2016",
+    "Exam June 2016",
+    "Exam DEC 2015"
+  ],
+  "scanned_sessions_pending_ocr": [
+    "Exam DEC 2021",
+    "Exam JUN-DEC 2020",
+    "Exam June 2015"
+  ],
+  "unavailable_sessions": [
+    "June 2022",
+    "Dec 2022",
+    "2023",
+    "2024",
+    "June 2025"
+  ],
+  "audited_by": "kkr-ebook-auditor V2.0 + Colab CLI"
+}
